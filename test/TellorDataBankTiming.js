@@ -11,7 +11,8 @@ describe("TellorDataBank timing", function () {
     const [guardian] = await ethers.getSigners();
     const validators = await h.createTellorValset();
     const bridge = await (await ethers.getContractFactory("TellorDataBridge")).deploy(guardian.address, validators.domainSeparator);
-    await bridge.init(validators.powerThreshold, validators.timestamp, 21 * 86400, validators.checkpoint);
+    await bridge.init(validators.powerThreshold, validators.timestamp, 21 * 86400, validators.valsetHash,
+      validators.wallets[0].address, h.layerSign(validators.checkpoint, validators.wallets[0].privateKey));
     const Bank = await ethers.getContractFactory("TellorDataBank");
     const bank = await Bank.deploy(bridge.target, 43200, 600, 86400);
     return { validators, bridge, Bank, bank };
