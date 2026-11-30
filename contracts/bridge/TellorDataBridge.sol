@@ -99,13 +99,17 @@ contract TellorDataBridge is ECDSA {
      * @param _powerThreshold Positive initial voting power required to approve operations.
      * @param _validatorTimestamp Initial validator-set timestamp in Unix milliseconds, no later than the current block time.
      * @param _unbondingPeriod Positive validator-set staleness period in EVM seconds.
-     * @param _validatorSetCheckpoint Initial domain-separated commitment to the validator set, threshold and timestamp.
+     * @param _validatorSetHash Hash of the initial validator array.
+     * @param _signer Arbitrary expected signer for an input-consistency check; no validator membership is required.
+     * @param _sig Signature over SHA-256 of the computed checkpoint.
      */
     function init(
         uint256 _powerThreshold,
         uint256 _validatorTimestamp,
         uint256 _unbondingPeriod,
-        bytes32 _validatorSetCheckpoint
+        bytes32 _validatorSetHash,
+        address _signer,
+        Signature calldata _sig
     ) external {
         if (msg.sender != deployer) {
             revert NotDeployer();
@@ -122,11 +126,17 @@ contract TellorDataBridge is ECDSA {
         if (_unbondingPeriod == 0) {
             revert InvalidUnbondingPeriod();
         }
+        bytes32 _newValidatorSetCheckpoint = _domainSeparateValidatorSetHash(
+            _powerThreshold, _validatorTimestamp, _validatorSetHash
+        );
+        if (!_verifySig(_signer, _newValidatorSetCheckpoint, _sig)) {
+            revert InvalidSignature();
+        }
         initialized = true;
         powerThreshold = _powerThreshold;
         validatorTimestamp = _validatorTimestamp;
         unbondingPeriod = _unbondingPeriod;
-        lastValidatorSetCheckpoint = _validatorSetCheckpoint;
+        lastValidatorSetCheckpoint = _newValidatorSetCheckpoint;
     }
 
     // State-changing functions
@@ -136,12 +146,16 @@ contract TellorDataBridge is ECDSA {
      * @dev Reset is permitted when elapsed whole seconds reach the unbonding period.
      * @param _powerThreshold Positive replacement voting-power threshold.
      * @param _validatorTimestamp Replacement timestamp in Unix milliseconds, strictly newer than the current one and not in the future.
-     * @param _validatorSetCheckpoint Replacement domain-separated commitment to the validator set, threshold and timestamp.
+     * @param _validatorSetHash Hash of the replacement validator array.
+     * @param _signer Arbitrary expected signer for an input-consistency check; no validator membership is required.
+     * @param _sig Signature over SHA-256 of the computed checkpoint.
      */
     function guardianResetValidatorSet(
         uint256 _powerThreshold,
         uint256 _validatorTimestamp,
-        bytes32 _validatorSetCheckpoint
+        bytes32 _validatorSetHash,
+        address _signer,
+        Signature calldata _sig
     ) external {
         if (msg.sender != guardian) {
             revert NotGuardian();
@@ -158,10 +172,16 @@ contract TellorDataBridge is ECDSA {
         if (_powerThreshold == 0) {
             revert InvalidPowerThreshold();
         }
+        bytes32 _newValidatorSetCheckpoint = _domainSeparateValidatorSetHash(
+            _powerThreshold, _validatorTimestamp, _validatorSetHash
+        );
+        if (!_verifySig(_signer, _newValidatorSetCheckpoint, _sig)) {
+            revert InvalidSignature();
+        }
         powerThreshold = _powerThreshold;
         validatorTimestamp = _validatorTimestamp;
-        lastValidatorSetCheckpoint = _validatorSetCheckpoint;
-        emit GuardianResetValidatorSet(_powerThreshold, _validatorTimestamp, _validatorSetCheckpoint);
+        lastValidatorSetCheckpoint = _newValidatorSetCheckpoint;
+        emit GuardianResetValidatorSet(_powerThreshold, _validatorTimestamp, _newValidatorSetCheckpoint);
     }
 
     /**
