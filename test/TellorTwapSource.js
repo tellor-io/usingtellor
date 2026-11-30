@@ -15,7 +15,8 @@ describe("TellorTwapSource", function () {
     const validatorSet = await h.createTellorValset({ tellorChainId: "tellor-1" });
     const bridge = await (await ethers.getContractFactory("TellorDataBridge"))
       .deploy(admin.address, validatorSet.domainSeparator);
-    await bridge.init(validatorSet.powerThreshold, validatorSet.timestamp, 21 * 86400, validatorSet.checkpoint);
+    await bridge.init(validatorSet.powerThreshold, validatorSet.timestamp, 21 * 86400, validatorSet.valsetHash,
+      validatorSet.wallets[0].address, h.layerSign(validatorSet.checkpoint, validatorSet.wallets[0].privateKey));
     const bank = await (await ethers.getContractFactory("TellorDataBank")).deploy(bridge.target, 43200, 600, 86400);
     const Source = await ethers.getContractFactory("TellorTwapSource");
     const source = await Source.deploy(bank.target, queryId, 8, delay, windowMs);

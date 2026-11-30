@@ -22,7 +22,8 @@ describe("TellorShepherd - Delayed spot backup reads", function () {
     const validatorSet = await h.createTellorValset({ tellorChainId: "tellor-1" });
     const Bridge = await ethers.getContractFactory("TellorDataBridge");
     const bridge = await Bridge.deploy(admin.address, validatorSet.domainSeparator);
-    await bridge.init(validatorSet.powerThreshold, validatorSet.timestamp, 21 * 86400, validatorSet.checkpoint);
+    await bridge.init(validatorSet.powerThreshold, validatorSet.timestamp, 21 * 86400, validatorSet.valsetHash,
+      validatorSet.wallets[0].address, h.layerSign(validatorSet.checkpoint, validatorSet.wallets[0].privateKey));
     const Bank = await ethers.getContractFactory("TellorDataBank");
     const bank = await Bank.deploy(bridge.target, 43200, 600, 86400);
     const Shepherd = await ethers.getContractFactory("TellorShepherdHarness");

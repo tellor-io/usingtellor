@@ -238,7 +238,8 @@ describe("Upstream Morpho V2 and Euler Chainlink consumers", function () {
     const f = await mockFixture();
     const valset = await h.createTellorValset({ tellorChainId: "tellor-1" });
     const bridge = await (await ethers.getContractFactory("TellorDataBridge")).deploy(f.admin.address, valset.domainSeparator);
-    await bridge.init(valset.powerThreshold, valset.timestamp, 21 * 86400, valset.checkpoint);
+    await bridge.init(valset.powerThreshold, valset.timestamp, 21 * 86400, valset.valsetHash,
+      valset.wallets[0].address, h.layerSign(valset.checkpoint, valset.wallets[0].privateKey));
     const bank = await (await ethers.getContractFactory("TellorDataBank")).deploy(bridge.target, 43200, 600, 86400);
     const pairs = [], shepherds = [];
     for (const leg of [0, 1]) {

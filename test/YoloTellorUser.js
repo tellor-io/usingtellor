@@ -22,7 +22,8 @@ describe("YoloTellorUser - Function Tests", function () {
         validatorSet = await h.createTellorValset({tellorChainId: TELLOR_CHAIN_ID})
         // deploy dataBridge
         dataBridge = await ethers.deployContract("TellorDataBridge", [guardian.address, validatorSet.domainSeparator])
-        await dataBridge.init(validatorSet.powerThreshold, validatorSet.timestamp, UNBONDING_PERIOD, validatorSet.checkpoint)
+        await dataBridge.init(validatorSet.powerThreshold, validatorSet.timestamp, UNBONDING_PERIOD, validatorSet.valsetHash,
+          validatorSet.wallets[0].address, h.layerSign(validatorSet.checkpoint, validatorSet.wallets[0].privateKey))
         // deploy user
         const dataBridgeAddr = await dataBridge.getAddress()
         user = await ethers.deployContract("YoloTellorUser", [dataBridgeAddr, QUERY_ID])

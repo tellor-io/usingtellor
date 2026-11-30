@@ -44,6 +44,12 @@ Only custom-adapter suites require Forge and sibling checkouts. Set `MORPHO_ADAP
 
 These settings describe the test builds, not bytecode equivalence with deployed upstream contracts. The tests use real pinned Morpho V2 and Euler consumers; source-fault cases use mocks, while a composed case uses real bridge attestations, bank history, readers, and Shepherd.
 
+## Bridge checkpoint input check (2026-11-30)
+
+`init` and `guardianResetValidatorSet` now accept a validator-set hash, an arbitrary expected signer, and a signature. Both compute the checkpoint on-chain and verify the signature over its SHA-256 hash before writing state. This is an input-consistency check, not validator authorization or proof of Layer correctness; the guardian/deployer trust model remains. Initialization's unbonding period is outside the signed checkpoint. Both function selectors change; callers must supply the new arguments. The reset event still emits the checkpoint.
+
+Validation: 21 Solidity files compiled with the existing settings; 20 focused bridge tests, 493 core tests, 47 pinned upstream consumer tests, and 56 custom adapter integration tests passed using Node 22.23.2 in a disposable copy. Tests cover modified checkpoint fields/domain, wrong or zero signers, malformed/prefixed signatures, unchanged failed state, retry, non-validator signing, access control, exact staleness, and valid reports afterward. Initial custom builds failed because sibling cache paths were not writable; reruns rebuilt both adapters successfully in disposable copies of their installed sources/dependencies. Foundry nightly, dependency-revision, signature-cache, and lint warnings remain. Native Forge test suites and clean dependency installation were not rerun. Tracked artifacts are unchanged; release rebuild/package validation and human review/commit remain pending.
+
 ## Validation evidence
 
 | Checkpoint | Evidence |
