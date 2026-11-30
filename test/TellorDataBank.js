@@ -28,7 +28,8 @@ describe("TellorDataBank - Function Tests", function () {
 
     const TellorDataBridge = await ethers.getContractFactory("TellorDataBridge");
     const dataBridge = await TellorDataBridge.deploy(admin.address, validatorSet.domainSeparator);
-    await dataBridge.init(validatorSet.powerThreshold, validatorSet.timestamp, UNBONDING_PERIOD, validatorSet.checkpoint);
+    await dataBridge.init(validatorSet.powerThreshold, validatorSet.timestamp, UNBONDING_PERIOD, validatorSet.valsetHash,
+      validatorSet.wallets[0].address, h.layerSign(validatorSet.checkpoint, validatorSet.wallets[0].privateKey));
 
     const TellorDataBank = await ethers.getContractFactory("TellorDataBank");
     const tellorDataBank = await TellorDataBank.deploy(dataBridge.target, OPTIMISTIC_DELAY, MAX_ATTESTATION_AGE, MAX_DATA_AGE);
