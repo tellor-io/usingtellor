@@ -1,4 +1,7 @@
 require("@nomicfoundation/hardhat-toolbox");
+const { vars } = require("hardhat/config");
+
+const testnetKey = vars.has("TESTNET_PK") ? vars.get("TESTNET_PK") : "";
 
 module.exports = {
   solidity: {
@@ -10,6 +13,11 @@ module.exports = {
     },
   },
   networks: {
+    sepolia: {
+      url: process.env.EVM_RPC_SEPOLIA || "",
+      chainId: 11155111,
+      accounts: testnetKey ? [testnetKey.startsWith("0x") ? testnetKey : `0x${testnetKey}`] : [],
+    },
     hardhat: {
       accounts: {
         mnemonic:

@@ -60,11 +60,6 @@
     },
     {
       "inputs": [],
-      "name": "InsufficientGasForSourceRead",
-      "type": "error"
-    },
-    {
-      "inputs": [],
       "name": "InvalidAdmin",
       "type": "error"
     },
